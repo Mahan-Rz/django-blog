@@ -1,0 +1,32 @@
+{% extends 'post/base.html' %}
+
+{% block title %}Sign Up{% endblock %}
+
+{% block content %}
+<section class="mx-auto w-full max-w-md">
+    <article class="rounded-3xl border border-slate-800 bg-slate-900 p-8 shadow-xl shadow-black/20">
+        <p class="text-sm uppercase tracking-[0.25em] text-violet-200">Create account</p>
+        <h1 class="mt-2 text-3xl font-semibold text-white">Sign up</h1>
+        <p class="mt-2 text-slate-300">Start your journal with a clean, minimal space to share your ideas.</p>
+
+        <form method="post" class="mt-6 space-y-4">
+            {% csrf_token %}
+            <div>
+                <label class="mb-2 block text-sm text-slate-200">Username</label>
+                {{ form.username }}
+            </div>
+            <div>
+                <label class="mb-2 block text-sm text-slate-200">Password</label>
+                {{ form.password1 }}
+            </div>
+            <div>
+                <label class="mb-2 block text-sm text-slate-200">Confirm password</label>
+                {{ form.password2 }}
+            </div>
+            <button type="submit" class="w-full rounded-full bg-violet-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-violet-400">Create account</button>
+        </form>
+
+        <p class="mt-5 text-sm text-slate-300">Already have an account? <a href="{% url 'login' %}" class="text-violet-200 underline">Log in</a></p>
+    </article>
+</section>
+{% endblock %}
