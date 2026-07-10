@@ -11,8 +11,8 @@ class Post(models.Model):
     def __str__(self):
         return self.title
 
-class Meta:
-    ordering = ['-created_at']  
+    class Meta:
+     ordering = ['-created_at']  
 
 class Comment(models.Model):
     post = models.ForeignKey(Post, related_name='comments', on_delete=models.CASCADE)
@@ -28,5 +28,5 @@ class Like(models.Model):
     user = models.ForeignKey(User, null=True, blank=True, on_delete=models.CASCADE)
 
     def __str__(self):
-        return self.like_count
+        return f'{self.user} liked {self.post}'
   
