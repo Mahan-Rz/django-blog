@@ -1,46 +1,170 @@
-from django.contrib.auth.views import LoginView, LogoutView
-from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
-from django.views.generic.edit import FormView
-from django.contrib.auth import login
-from django.urls import reverse_lazy
+from django.contrib.auth import authenticate
 
-class TailwindAuthenticationForm(AuthenticationForm):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        for field in self.fields.values():
-            field.widget.attrs.update({
-                'class': 'w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 placeholder:text-slate-500 focus:border-violet-400 focus:outline-none'
-            })
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework import status
 
-class TailwindUserCreationForm(UserCreationForm):
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.fields['username'].widget.attrs.update({
-            'class': 'w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 placeholder:text-slate-500 focus:border-violet-400 focus:outline-none'
-        })
-        self.fields['password1'].widget.attrs.update({
-            'class': 'w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 placeholder:text-slate-500 focus:border-violet-400 focus:outline-none'
-        })
-        self.fields['password2'].widget.attrs.update({
-            'class': 'w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 placeholder:text-slate-500 focus:border-violet-400 focus:outline-none'
-        })
+from rest_framework_simplejwt.tokens import RefreshToken, TokenError
 
-class Login(LoginView):
-    template_name = 'post/login.html'
-    form_class = TailwindAuthenticationForm
-    redirect_authenticated_user = True
+from .serializers import LoginSerializer, SignupSerializer
 
-class Logout(LogoutView):
-    next_page = reverse_lazy('login')
+from django.shortcuts import render
 
-class Signup(FormView):
-    template_name = 'post/signup.html'
-    form_class = TailwindUserCreationForm
-    redirect_authenticated_user = True
-    success_url = reverse_lazy('post_list')
+from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.exceptions import TokenError
 
-    def form_valid(self, form):
-     user = form.save()
-     if user is not None:
-        login(self.request, user)
-     return super(Signup, self).form_valid(form)
+def login_page(request):
+    return render(request, "post/login.html")
+
+def signup_page(request):
+    return render(request, "post/signup.html")
+
+class LoginAPIView(APIView):
+
+    def post(self, request):
+
+        serializer = LoginSerializer(data=request.data)
+
+        if not serializer.is_valid():
+            return Response(
+                serializer.errors,
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        username = serializer.validated_data["username"]
+        password = serializer.validated_data["password"]
+
+        user = authenticate(
+            username=username,
+            password=password
+        )
+
+        if user is None:
+            return Response(
+                {"error": "Invalid credentials"},
+                status=status.HTTP_401_UNAUTHORIZED
+            )
+
+        refresh = RefreshToken.for_user(user)
+        access = refresh.access_token
+
+        response = Response(
+            {"message": "Login successful"},
+            status=status.HTTP_200_OK
+        )
+
+        response.set_cookie(
+            key="access_token",
+            value=str(access),
+            httponly=True,
+            secure=False,
+            samesite="Lax",
+        )
+
+        response.set_cookie(
+            key="refresh_token",
+            value=str(refresh),
+            httponly=True,
+            secure=False,
+            samesite="Lax",
+        )
+
+        return response
+
+
+class SignupAPIView(APIView):
+
+    def post(self, request):
+
+        serializer = SignupSerializer(data=request.data)
+
+        if not serializer.is_valid():
+            return Response(
+                serializer.errors,
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        user = serializer.save()
+
+        refresh = RefreshToken.for_user(user)
+        access = refresh.access_token
+
+        response = Response(
+            {"message": "Signup successful"},
+            status=status.HTTP_201_CREATED
+        )
+
+        response.set_cookie(
+            key="access_token",
+            value=str(access),
+            httponly=True,
+            secure=False,
+            samesite="Lax",
+        )
+
+        response.set_cookie(
+            key="refresh_token",
+            value=str(refresh),
+            httponly=True,
+            secure=False,
+            samesite="Lax",
+        )
+
+        return response
+
+
+class LogoutAPIView(APIView):
+
+    def post(self, request):
+
+        response = Response(
+            {"message": "Logout successful"},
+            status=status.HTTP_200_OK
+        )
+
+        response.delete_cookie("access_token")
+        response.delete_cookie("refresh_token")
+
+        return response
+
+
+class RefreshAPIView(APIView):
+
+    def post(self, request):
+
+        refresh_token = request.COOKIES.get("refresh_token")
+
+        if refresh_token is None:
+            return Response(
+                {"error": "Refresh token not found"},
+                status=status.HTTP_401_UNAUTHORIZED
+            )
+
+        try:
+
+            refresh = RefreshToken(refresh_token)
+            access = refresh.access_token
+
+        except TokenError:
+
+            return Response(
+                {"error": "Invalid or expired refresh token"},
+                status=status.HTTP_401_UNAUTHORIZED
+            )
+
+        response = Response(
+            {"message": "Token refreshed successfully"},
+            status=status.HTTP_200_OK
+        )
+        
+
+        response.set_cookie(
+            key="access_token",
+            value=str(access),
+            httponly=True,
+            secure=False,
+            samesite="Lax",
+        )
+        
+        return response
+
