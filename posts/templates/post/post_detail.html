@@ -15,7 +15,18 @@
         <h1 class="mt-2 text-3xl font-semibold text-white md:text-4xl">{{ post.title }}</h1>
         <p class="mt-4 whitespace-pre-line text-slate-200">{{ post.content }}</p>
         <div class="mt-6 flex items-center gap-3 text-sm text-slate-300">
-            <span class="rounded-full border border-slate-700 px-3 py-1">❤️ {{ post.likes.count }} likes</span>
+            <button
+                type="button"
+                class="js-like-button inline-flex items-center gap-2 rounded-full border border-slate-700 px-3 py-1 {% if user.is_authenticated and post_is_liked %}bg-violet-500/15 text-violet-200 border-violet-400/40{% endif %}"
+                data-post-id="{{ post.id }}"
+                data-authenticated="{{ user.is_authenticated }}"
+                data-liked="{% if user.is_authenticated and post_is_liked %}true{% else %}false{% endif %}"
+                aria-pressed="{% if user.is_authenticated and post_is_liked %}true{% else %}false{% endif %}"
+            >
+                <span class="js-like-icon">{% if user.is_authenticated and post_is_liked %}❤️{% else %}🤍{% endif %}</span>
+                <span class="js-like-label">{% if user.is_authenticated and post_is_liked %}Liked{% else %}Like{% endif %}</span>
+                <span class="js-like-count">{{ post.likes.count }}</span>
+            </button>
             <span class="rounded-full border border-slate-700 px-3 py-1">💬 {{ post.comments.count }} comments</span>
         </div>
     </article>

@@ -12,7 +12,17 @@ def post_list(request):
     paginator = Paginator(posts, 6)
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
-    return render(request, 'post/post_list.html', {'page_obj': page_obj})
+
+    liked_post_ids = set()
+    if request.user.is_authenticated:
+        liked_post_ids = set(
+            Like.objects.filter(user=request.user, post__in=page_obj.object_list).values_list('post_id', flat=True)
+        )
+
+    return render(request, 'post/post_list.html', {
+        'page_obj': page_obj,
+        'liked_post_ids': liked_post_ids,
+    })
 
 def create_post(request):
     if not request.user.is_authenticated:
@@ -31,7 +41,15 @@ def create_post(request):
     
 def post_detail(request, post_id):
     post = get_object_or_404(Post, id=post_id)
-    return render(request, 'post/post_detail.html', {'post': post})
+    post_is_liked = False
+
+    if request.user.is_authenticated:
+        post_is_liked = Like.objects.filter(post=post, user=request.user).exists()
+
+    return render(request, 'post/post_detail.html', {
+        'post': post,
+        'post_is_liked': post_is_liked,
+    })
 
 def delete_post(request, post_id):
     post = get_object_or_404(Post, id=post_id, user=request.user)

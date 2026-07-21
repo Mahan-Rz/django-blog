@@ -91,6 +91,15 @@
     </footer>
   </body>
   <script>
+    function getCookie(name) {
+      const value = `; ${document.cookie}`;
+      const parts = value.split(`; ${name}=`);
+      if (parts.length === 2) {
+        return parts.pop().split(';').shift();
+      }
+      return "";
+    }
+
     const logoutBtn = document.getElementById("logout-btn");
 
     if (logoutBtn) {
@@ -105,5 +114,68 @@
         }
       });
     }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      document.querySelectorAll(".js-like-button").forEach((button) => {
+        button.addEventListener("click", async function (event) {
+          event.preventDefault();
+
+          const isAuthenticated = this.dataset.authenticated === "True";
+          if (!isAuthenticated) {
+            window.location.href = "/accounts/login-page/";
+            return;
+          }
+
+          this.disabled = true;
+          this.classList.add("opacity-70");
+
+          try {
+            const response = await fetch(`/api/posts/${this.dataset.postId}/like/`, {
+              method: "POST",
+              credentials: "include",
+              headers: {
+                "X-CSRFToken": getCookie("csrftoken"),
+                "X-Requested-With": "XMLHttpRequest",
+              },
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+              throw new Error(data?.detail || "Unable to update like status.");
+            }
+
+            const countEl = this.querySelector(".js-like-count");
+            const iconEl = this.querySelector(".js-like-icon");
+            const labelEl = this.querySelector(".js-like-label");
+
+            if (countEl) {
+              countEl.textContent = data.likes_count;
+            }
+
+            const liked = Boolean(data.liked);
+            this.dataset.liked = liked ? "true" : "false";
+            this.setAttribute("aria-pressed", liked ? "true" : "false");
+            this.classList.toggle("bg-violet-500/15", liked);
+            this.classList.toggle("text-violet-200", liked);
+            this.classList.toggle("border-violet-400/40", liked);
+
+            if (iconEl) {
+              iconEl.textContent = liked ? "❤️" : "🤍";
+            }
+
+            if (labelEl) {
+              labelEl.textContent = liked ? "Liked" : "Like";
+            }
+          } catch (error) {
+            console.error(error);
+            alert(error.message);
+          } finally {
+            this.disabled = false;
+            this.classList.remove("opacity-70");
+          }
+        });
+      });
+    });
   </script>
 </html>

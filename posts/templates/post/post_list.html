@@ -65,7 +65,18 @@
                             <a href="{% url 'edit_post' post.id %}" class="rounded-full border border-slate-700 px-3 py-2 text-sm text-slate-100 hover:bg-slate-800">Edit</a>
                             <a href="{% url 'delete_post' post.id %}" class="rounded-full border border-rose-500/40 px-3 py-2 text-sm text-rose-200 hover:bg-rose-500/10">Delete</a>
                         {% endif %}
-                        <a href="{% url 'like_post' post.id %}" class="ml-auto rounded-full border border-slate-700 px-3 py-2 text-sm text-slate-100 hover:bg-slate-800">❤️ {{ post.likes.count }}</a>
+                        <button
+                            type="button"
+                            class="js-like-button ml-auto inline-flex items-center gap-2 rounded-full border border-slate-700 px-3 py-2 text-sm text-slate-100 hover:bg-slate-800 {% if user.is_authenticated and post.id in liked_post_ids %}bg-violet-500/15 text-violet-200 border-violet-400/40{% endif %}"
+                            data-post-id="{{ post.id }}"
+                            data-authenticated="{{ user.is_authenticated }}"
+                            data-liked="{% if user.is_authenticated and post.id in liked_post_ids %}true{% else %}false{% endif %}"
+                            aria-pressed="{% if user.is_authenticated and post.id in liked_post_ids %}true{% else %}false{% endif %}"
+                        >
+                            <span class="js-like-icon">{% if user.is_authenticated and post.id in liked_post_ids %}❤️{% else %}🤍{% endif %}</span>
+                            <span class="js-like-label">{% if user.is_authenticated and post.id in liked_post_ids %}Liked{% else %}Like{% endif %}</span>
+                            <span class="js-like-count">{{ post.likes.count }}</span>
+                        </button>
                     </div>
                 </div>
             </article>
