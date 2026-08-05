@@ -38,6 +38,7 @@ The project allows users to create, edit, and manage blog posts while interactin
 ### Home
 
 ![Home](screenshots/home.png)
+![Home](screenshots/posts.png)
 
 ### Login
 
