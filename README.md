@@ -1,4 +1,4 @@
-# Django Blog Application
+# Aperture-Serve
 
 A fully featured blog application built with Django.
 
@@ -93,13 +93,13 @@ The project allows users to create, edit, and manage blog posts while interactin
 Clone the repository
 
 ```bash
-git clone https://github.com/Mahan-Rz/django-blog.git
+git clone https://github.com/Mahan-Rz/Aperture-Serve.git
 ```
 
 Go to project directory
 
 ```bash
-cd django-blog
+cd Aperture-Serve
 ```
 
 Create virtual environment
