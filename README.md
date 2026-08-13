@@ -37,16 +37,16 @@ The project allows users to create, edit, and manage blog posts while interactin
 
 ### Home
 
-![Home](screenshots/home.png)
+![Home](screenshots/homepage.png)
 ![Home](screenshots/posts.png)
 
 ### Login
 
-![Login](screenshots/login.png)
+![Login](screenshots/LOGIN.png)
 
 ### Signup
 
-![Signup](screenshots/signup.png)
+![Signup](screenshots/SIGNUP.png)
 
 ### Dashboard
 
